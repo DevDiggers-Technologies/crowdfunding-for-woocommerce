@@ -78,6 +78,11 @@ if ( ! class_exists( 'DDWCCF_Admin_Dashboard' ) ) {
 					'capability'              => DDWCCF_Admin_Functions::get_capability(),
 					'upgrade_url'             => self::UPGRADE_URL,
 					'screen_options_callback' => [ $this, 'add_screen_options' ],
+					'search'                  => [
+						'placeholder' => esc_html__( 'Search campaigns, contributions and settings', 'devdiggers-crowdfunding-for-woocommerce' ),
+						'index'       => [ $this, 'ddwccf_search_index' ],
+						'callback'    => [ $this, 'ddwccf_search_find' ],
+					],
 					'menus'                   => [
 						'dashboard'     => [
 							'label'    => __( 'Dashboard', 'devdiggers-crowdfunding-for-woocommerce' ),
@@ -105,6 +110,171 @@ if ( ! class_exists( 'DDWCCF_Admin_Dashboard' ) ) {
 
 			add_action( 'admin_enqueue_scripts', [ $this, 'enqueue_assets' ] );
 			add_filter( 'admin_footer_text', [ $this, 'set_admin_footer_text' ], 99 );
+		}
+
+		/**
+		 * What the header search matches in the browser: campaigns by status, and the actions that start something.
+		 *
+		 * @return array Items for the framework search.
+		 */
+		public function ddwccf_search_index() {
+			$list  = admin_url( 'admin.php?page=' . DDWCCF_DASHBOARD_PAGE . '&menu=events' );
+			$items = [
+				[
+					'title'    => __( 'Add a campaign', 'devdiggers-crowdfunding-for-woocommerce' ),
+					'url'      => add_query_arg( 'action', 'add', $list ),
+					'group'    => __( 'Actions', 'devdiggers-crowdfunding-for-woocommerce' ),
+					'keywords' => __( 'new create start crowdfunding campaign fundraiser project', 'devdiggers-crowdfunding-for-woocommerce' ),
+				],
+			];
+			$views = [
+				'publish' => [ __( 'Live', 'devdiggers-crowdfunding-for-woocommerce' ), __( 'active running published', 'devdiggers-crowdfunding-for-woocommerce' ) ],
+				'draft'   => [ __( 'Disabled', 'devdiggers-crowdfunding-for-woocommerce' ), __( 'draft off hidden', 'devdiggers-crowdfunding-for-woocommerce' ) ],
+			];
+
+			foreach ( $views as $view => $words ) {
+				$items[] = [
+					'title'    => $words[0],
+					'url'      => add_query_arg( 'event_status', $view, $list ),
+					'group'    => __( 'Campaign statuses', 'devdiggers-crowdfunding-for-woocommerce' ),
+					'meta'     => __( 'Campaigns', 'devdiggers-crowdfunding-for-woocommerce' ),
+					'keywords' => $words[1],
+				];
+			}
+
+			return $items;
+		}
+
+		/**
+		 * Live header search results: campaigns by name or ID, and contributions by order number, backer name or
+		 * email, or campaign.
+		 *
+		 * @param string $term What was typed.
+		 * @return array Groups for the framework search.
+		 */
+		public function ddwccf_search_find( $term ) {
+			if ( ! current_user_can( DDWCCF_Admin_Functions::get_capability() ) && ! current_user_can( 'manage_options' ) ) {
+				return [];
+			}
+
+			$limit    = \DevDiggers\Framework\Includes\DDFW_Search::LIMIT;
+			$number   = absint( ltrim( $term, '#' ) );
+			$statuses = [ 'publish', 'draft', 'pending', 'private' ];
+			$ids      = ( new \WP_Query(
+				[
+					'post_type'      => 'product',
+					'post_status'    => $statuses,
+					's'              => $term,
+					'posts_per_page' => $limit,
+					'fields'         => 'ids',
+					'no_found_rows'  => true,
+					'orderby'        => 'date',
+					'order'          => 'DESC',
+					// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Campaigns are identified by this meta key.
+					'meta_key'       => DDWCCF_Event_Helper::META_KEY,
+				]
+			) )->posts;
+
+			if ( $number && in_array( get_post_status( $number ), $statuses, true ) && DDWCCF_Event_Helper::is_event( $number ) ) {
+				array_unshift( $ids, $number );
+			}
+
+			$campaigns = [];
+
+			foreach ( array_slice( array_unique( array_map( 'absint', $ids ) ), 0, $limit ) as $id ) {
+				$data   = DDWCCF_Event_Helper::get_event_data( $id );
+				$raised = html_entity_decode( wp_strip_all_tags( wc_price( $data['collected_amount'] ) ), ENT_QUOTES, 'UTF-8' );
+
+				$campaigns[] = [
+					'title' => get_the_title( $id ),
+					'url'   => admin_url( 'admin.php?page=' . DDWCCF_DASHBOARD_PAGE . '&menu=events&action=edit&id=' . $id ),
+					'meta'  => implode(
+						' · ',
+						[
+							DDWCCF_Event_Helper::get_label( DDWCCF_Event_Helper::get_state( $id, $data ) ),
+							(float) $data['target_amount'] > 0
+								/* translators: 1: amount raised, 2: percent of the goal */
+								? sprintf( __( '%1$s raised (%2$s%%)', 'devdiggers-crowdfunding-for-woocommerce' ), $raised, number_format_i18n( DDWCCF_Event_Helper::get_progress( $data ) ) )
+								/* translators: %s: amount raised */
+								: sprintf( __( '%s raised', 'devdiggers-crowdfunding-for-woocommerce' ), $raised ),
+						]
+					),
+				];
+			}
+
+			return [
+				[
+					'label' => __( 'Campaigns', 'devdiggers-crowdfunding-for-woocommerce' ),
+					'items' => $campaigns,
+				],
+				[
+					'label' => __( 'Contributions', 'devdiggers-crowdfunding-for-woocommerce' ),
+					'items' => $this->ddwccf_search_contributions( $term, $number, $limit ),
+				],
+			];
+		}
+
+		/**
+		 * Contribution orders, newest first: the order with that number, then what WooCommerce's order search
+		 * matches (backer name, email, address or campaign).
+		 *
+		 * @param string $term   What was typed.
+		 * @param int    $number Order number in the term, or 0.
+		 * @param int    $limit  Most results.
+		 * @return array Items.
+		 */
+		protected function ddwccf_search_contributions( $term, $number, $limit ) {
+			$args   = [
+				'limit'      => $limit,
+				'type'       => 'shop_order',
+				'orderby'    => 'date',
+				'order'      => 'DESC',
+				'meta_query' => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Contribution orders are tagged with this meta.
+					[
+						'key'   => '_ddwccf_event_order',
+						'value' => 'yes',
+					],
+				],
+			];
+			$orders = $number ? wc_get_orders( $args + [ 'post__in' => [ $number ] ] ) : [];
+
+			// Text needs three characters: shorter terms match too many orders to be useful.
+			if ( mb_strlen( $term ) >= 3 ) {
+				if ( \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled() ) {
+					$orders = array_merge( $orders, wc_get_orders( $args + [ 's' => $term ] ) );
+				} else {
+					// The posts store has no search argument: its order search returns every match, narrowed here.
+					$ids    = \WC_Data_Store::load( 'order' )->search_orders( $term );
+					$orders = $ids ? array_merge( $orders, wc_get_orders( $args + [ 'post__in' => array_map( 'absint', $ids ) ] ) ) : $orders;
+				}
+			}
+
+			$items = [];
+
+			foreach ( $orders as $order ) {
+				if ( isset( $items[ $order->get_id() ] ) ) {
+					continue;
+				}
+
+				$name                      = trim( $order->get_formatted_billing_full_name() );
+				$items[ $order->get_id() ] = [
+					'title' => '#' . $order->get_order_number() . ' ' . ( $name ? $name : __( 'Guest', 'devdiggers-crowdfunding-for-woocommerce' ) ),
+					'url'   => $order->get_edit_order_url(),
+					'meta'  => implode(
+						' · ',
+						array_filter(
+							[
+								implode( ', ', array_map( fn( $item ) => $item->get_name(), DDWCCF_Event_Helper::get_event_items( $order ) ) ),
+								wc_get_order_status_name( $order->get_status() ),
+								html_entity_decode( wp_strip_all_tags( wc_price( $order->get_total(), [ 'currency' => $order->get_currency() ] ) ), ENT_QUOTES, 'UTF-8' ),
+								$order->get_date_created() ? $order->get_date_created()->date_i18n( get_option( 'date_format' ) ) : '',
+							]
+						)
+					),
+				];
+			}
+
+			return array_slice( array_values( $items ), 0, $limit );
 		}
 
 		/**
