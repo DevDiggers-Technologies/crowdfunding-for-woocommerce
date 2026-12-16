@@ -5,11 +5,11 @@ Author: DevDiggers
 Author URI: https://devdiggers.com/
 Tags: crowdfunding, fundraising, donation, kickstarter, woocommerce crowdfunding
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 9.0
 WC tested up to: 11.3
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -285,6 +285,9 @@ Two third party libraries used by the admin screens ship unmodified under the MI
 
 == Changelog ==
 
+= 1.1.2 - 2026-12-17 =
+* Fixed: With a DevDiggers Pro plugin active, the site could stop with "Class DevDiggers_Notifications not found" or "Call to undefined function ddfw_register_plugin_for_updates()" when this plugin carried a newer DevDiggers framework than the Pro plugin. The Pro plugin's framework now always runs when one is active (DevDiggers framework 1.3.2).
+
 = 1.1.1 - 2026-12-16 =
 * New: A Search button in the plugin header (or press Ctrl/Cmd + K) that finds campaigns, contributions and settings from any plugin screen.
 * Improved: Updated the DevDiggers framework to 1.3.1. Notices on the plugin screens are easier to read, and the Settings saved message no longer ends with a stray "Dismiss this notice."
@@ -310,6 +313,9 @@ Two third party libraries used by the admin screens ship unmodified under the MI
 * New: Four email notifications with editable subject, heading and message, and two shortcodes.
 
 == Upgrade Notice ==
+
+= 1.1.2 =
+Fixes a fatal error on sites that also run a DevDiggers Pro plugin. Recommended update.
 
 = 1.1.1 =
 Adds header search, the DevDiggers framework 1.3.1 and security hardening for the AI & MCP connection. Recommended for all users.
