@@ -14,6 +14,8 @@
 
 Run crowdfunding and donation campaigns on your own WooCommerce store. Each campaign is a hidden WooCommerce product with a goal, an end date and optional reward tiers. Supporters pay through the normal checkout, and a contribution counts toward the goal once its order is paid.
 
+[Watch the plugin video on YouTube](https://www.youtube.com/watch?v=xvV1eVdfk6U)
+
 ## Features
 
 - **Campaigns:** goal, end date or both, fixed or "choose your amount" contributions with a minimum, cover image and story.

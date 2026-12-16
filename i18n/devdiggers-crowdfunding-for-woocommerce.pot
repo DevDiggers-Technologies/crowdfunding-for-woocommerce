@@ -2,11 +2,11 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: DevDiggers Crowdfunding for WooCommerce 1.1.0\n"
+"Project-Id-Version: DevDiggers Crowdfunding for WooCommerce 1.1.1\n"
 "Report-Msgid-Bugs-To: "
 "https://wordpress.org/support/plugin/devdiggers-crowdfunding-for-"
 "woocommerce\n"
-"POT-Creation-Date: 2026-11-26 06:02:06+00:00\n"
+"POT-Creation-Date: 2026-12-16 11:04:43+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -37,11 +37,11 @@ msgstr ""
 msgid "DevDiggers Crowdfunding for WooCommerce"
 msgstr ""
 
-#: functions.php:135 includes/admin-dashboard.php:83
+#: functions.php:135 includes/admin-dashboard.php:88
 msgid "Dashboard"
 msgstr ""
 
-#: functions.php:137 includes/admin-dashboard.php:98
+#: functions.php:137 includes/admin-dashboard.php:103
 msgid "Configuration"
 msgstr ""
 
@@ -65,7 +65,7 @@ msgstr ""
 msgid "Review"
 msgstr ""
 
-#: helper/dashboard/dashboard-helper.php:154
+#: helper/dashboard/dashboard-helper.php:154 includes/admin-dashboard.php:261
 #: includes/integrations/mcp-integration.php:868
 #: templates/admin/orders/orders-list-template.php:227
 msgid "Guest"
@@ -238,7 +238,7 @@ msgstr ""
 msgid "Ended"
 msgstr ""
 
-#: helper/event-helper.php:217
+#: helper/event-helper.php:217 includes/admin-dashboard.php:132
 #: templates/admin/events/events-list-template.php:77
 #: templates/admin/events/manage-event-template.php:206
 msgid "Disabled"
@@ -288,7 +288,8 @@ msgid "Campaign(s) updated."
 msgstr ""
 
 #: includes/admin/admin-functions.php:409 includes/admin/setup-wizard.php:63
-#: includes/admin-dashboard.php:55 includes/admin-dashboard.php:88
+#: includes/admin-dashboard.php:55 includes/admin-dashboard.php:93
+#: includes/admin-dashboard.php:140 includes/admin-dashboard.php:207
 msgid "Campaigns"
 msgstr ""
 
@@ -304,7 +305,8 @@ msgid "Search"
 msgstr ""
 
 #: includes/admin/admin-functions.php:435 includes/admin/setup-wizard.php:70
-#: includes/admin-dashboard.php:56 includes/admin-dashboard.php:93
+#: includes/admin-dashboard.php:56 includes/admin-dashboard.php:98
+#: includes/admin-dashboard.php:211
 #: templates/admin/dashboard/dashboard-template.php:106
 #: templates/admin/dashboard/dashboard-template.php:138
 #: templates/admin/events/manage-event-template.php:286
@@ -464,18 +466,62 @@ msgstr ""
 msgid "Shortcodes"
 msgstr ""
 
-#: includes/admin-dashboard.php:174
-msgid "Copied"
+#: includes/admin-dashboard.php:82
+msgid "Search campaigns, contributions and settings"
+msgstr ""
+
+#: includes/admin-dashboard.php:124
+msgid "Add a campaign"
+msgstr ""
+
+#: includes/admin-dashboard.php:126
+msgid "Actions"
+msgstr ""
+
+#: includes/admin-dashboard.php:127
+msgid "new create start crowdfunding campaign fundraiser project"
+msgstr ""
+
+#: includes/admin-dashboard.php:131
+#: templates/admin/events/events-list-template.php:76
+#: templates/admin/events/manage-event-template.php:205
+msgid "Live"
+msgstr ""
+
+#: includes/admin-dashboard.php:131
+msgid "active running published"
+msgstr ""
+
+#: includes/admin-dashboard.php:132
+msgid "draft off hidden"
+msgstr ""
+
+#: includes/admin-dashboard.php:139
+msgid "Campaign statuses"
+msgstr ""
+
+#: includes/admin-dashboard.php:197
+#. translators: 1: amount raised, 2: percent of the goal
+msgid "%1$s raised (%2$s%%)"
 msgstr ""
 
 #: includes/admin-dashboard.php:199
+#. translators: %s: amount raised
+msgid "%s raised"
+msgstr ""
+
+#: includes/admin-dashboard.php:344
+msgid "Copied"
+msgstr ""
+
+#: includes/admin-dashboard.php:369
 #. translators: 1: plugin name, 2: five-star rating link.
 msgid ""
 "Thank you for using %1$s. If you like it, please leave us a %2$s rating. It "
 "means a lot to us!"
 msgstr ""
 
-#: includes/admin-dashboard.php:201
+#: includes/admin-dashboard.php:371
 msgid "five star"
 msgstr ""
 
@@ -1630,11 +1676,6 @@ msgstr ""
 
 #: templates/admin/events/events-list-template.php:75
 msgid "All"
-msgstr ""
-
-#: templates/admin/events/events-list-template.php:76
-#: templates/admin/events/manage-event-template.php:205
-msgid "Live"
 msgstr ""
 
 #: templates/admin/events/events-list-template.php:202
