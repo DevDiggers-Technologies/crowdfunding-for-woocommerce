@@ -9,7 +9,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 9.0
 WC tested up to: 11.3
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -22,6 +22,8 @@ You want to raise money for a project, a cause or a product that does not exist 
 **Crowdfunding for WooCommerce** is a free **[WooCommerce crowdfunding plugin](https://devdiggers.com/product/woocommerce-crowdfunding/)** that turns any campaign into a page on your own store. Set a goal and an end date, add reward tiers, and supporters pay through your normal WooCommerce checkout, so every payment gateway you already use keeps working. The campaign page shows the money raised, a progress bar, a countdown and everyone who backed it.
 
 There is no platform fee and no account to create. Contributions are ordinary WooCommerce orders in your own database, and campaign and supporter data never leave your store.
+
+https://www.youtube.com/watch?v=xvV1eVdfk6U
 
 = Quick links =
 
@@ -283,6 +285,13 @@ Two third party libraries used by the admin screens ship unmodified under the MI
 
 == Changelog ==
 
+= 1.1.1 - 2026-12-16 =
+* New: A Search button in the plugin header (or press Ctrl/Cmd + K) that finds campaigns, contributions and settings from any plugin screen.
+* Improved: Updated the DevDiggers framework to 1.3.1. Notices on the plugin screens are easier to read, and the Settings saved message no longer ends with a stray "Dismiss this notice."
+* Fixed: With a DevDiggers Pro plugin active on the same site, opening the Crowdfunding dashboard no longer sends you to a License tab this plugin does not have.
+* Security: The AI & MCP connection checks its nonce first, sanitizes every OAuth field and every value sent from the Try panel, and the Try panel only runs a tool the user is allowed to use.
+* Security: Dashboard headers no longer load avatars from Gravatar.
+
 = 1.1.0 - 2026-11-24 =
 * New: AI assistants (MCP). Ask Claude, ChatGPT, Cursor, VS Code or any MCP client about your campaigns: an overview, progress against goal, reward tiers, backers and campaigns ending soon, plus a Campaign performance review prompt.
 * New: Optional AI tools to extend a campaign's end date or enable or disable a campaign. They stay off until you allow them.
@@ -301,6 +310,9 @@ Two third party libraries used by the admin screens ship unmodified under the MI
 * New: Four email notifications with editable subject, heading and message, and two shortcodes.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Adds header search, the DevDiggers framework 1.3.1 and security hardening for the AI & MCP connection. Recommended for all users.
 
 = 1.1.0 =
 Adds AI assistant (MCP) tools for your campaigns and the DevDiggers AI & MCP page.
